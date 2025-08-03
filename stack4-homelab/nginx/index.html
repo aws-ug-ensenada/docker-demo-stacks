@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏠 Home Lab Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .service-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .service-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .service-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .service-card p {
+            opacity: 0.8;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        .service-links {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .service-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .service-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .stats {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stats h3 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4ade80;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.25rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Home Lab Dashboard</h1>
+            <p>Your personal cloud infrastructure powered by Docker</p>
+        </div>
+
+        <div class="services-grid">
+            <div class="service-card">
+                <span class="service-icon">🎬</span>
+                <h3>Media Server</h3>
+                <p>Stream movies and TV shows with Jellyfin media server</p>
+                <div class="service-links">
+                    <a href="http://localhost:8096" class="service-link" target="_blank">Direct Access</a>
+                    <a href="/jellyfin/" class="service-link">Via Proxy</a>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <span class="service-icon">📁</span>
+                <h3>File Manager</h3>
+                <p>Browse and manage your files with a web-based interface</p>
+                <div class="service-links">
+                    <a href="http://localhost:8080" class="service-link" target="_blank">Direct Access</a>
+                    <a href="/files/" class="service-link">Via Proxy</a>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <span class="service-icon">⬇️</span>
+                <h3>Download Manager</h3>
+                <p>Manage downloads with qBittorrent web interface</p>
+                <div class="service-links">
+                    <a href="http://localhost:8081" class="service-link" target="_blank">Direct Access</a>
+                    <a href="/downloads/" class="service-link">Via Proxy</a>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <span class="service-icon">📊</span>
+                <h3>System Monitor</h3>
+                <p>Real-time system monitoring with Netdata</p>
+                <div class="service-links">
+                    <a href="http://localhost:19999" class="service-link" target="_blank">Direct Access</a>
+                    <a href="/monitor/" class="service-link">Via Proxy</a>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <span class="service-icon">💾</span>
+                <h3>Backup Manager</h3>
+                <p>Schedule and manage backups with Duplicati</p>
+                <div class="service-links">
+                    <a href="http://localhost:8200" class="service-link" target="_blank">Direct Access</a>
+                    <a href="/backup/" class="service-link">Via Proxy</a>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <span class="service-icon">💻</span>
+                <h3>Code Editor</h3>
+                <p>VS Code in your browser for remote development</p>
+                <div class="service-links">
+                    <a href="http://localhost:8443" class="service-link" target="_blank">Direct Access</a>
+                    <a href="/code/" class="service-link">Via Proxy</a>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <span class="service-icon">🏡</span>
+                <h3>Home Assistant</h3>
+                <p>Smart home automation and IoT device management</p>
+                <div class="service-links">
+                    <a href="http://localhost:8123" class="service-link" target="_blank">Direct Access</a>
+                    <a href="/homeassistant/" class="service-link">Via Proxy</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <h3>📈 System Overview</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="containers">7</div>
+                    <div class="stat-label">Active Containers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="uptime">24h</div>
+                    <div class="stat-label">System Uptime</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="storage">2.1TB</div>
+                    <div class="stat-label">Total Storage</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="services">🟢</div>
+                    <div class="stat-label">All Services</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🐳 Powered by Docker & Docker Compose | Built for demonstration purposes</p>
+        </div>
+    </div>
+
+    <script>
+        // Simple animation for stats
+        function animateStats() {
+            const containers = document.getElementById('containers');
+            let count = 0;
+            const interval = setInterval(() => {
+                containers.textContent = count;
+                count++;
+                if (count > 7) {
+                    clearInterval(interval);
+                }
+            }, 100);
+        }
+
+        // Check service status (placeholder)
+        function checkServiceStatus() {
+            // In a real implementation, this would check actual service health
+            const services = document.getElementById('services');
+            const statuses = ['🟢', '🟡', '🔴'];
+            let index = 0;
+            
+            setInterval(() => {
+                services.textContent = statuses[index % 3];
+                index++;
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            animateStats();
+            checkServiceStatus();
+        });
+    </script>
+</body>
+</html>

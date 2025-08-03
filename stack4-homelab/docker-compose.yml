@@ -1,0 +1,158 @@
+version: '3.8'
+
+services:
+  # Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: homelab-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx/index.html:/usr/share/nginx/html/index.html
+    depends_on:
+      - filebrowser
+      - jellyfin
+    networks:
+      - homelab
+    restart: unless-stopped
+
+  # Media Server (Jellyfin - better ARM support than Plex)
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    ports:
+      - "8096:8096"
+      - "8920:8920"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/New_York
+    volumes:
+      - jellyfin_config:/config
+      - jellyfin_cache:/cache
+      - ./media/movies:/media/movies:ro
+      - ./media/tv:/media/tv:ro
+    networks:
+      - homelab
+    restart: unless-stopped
+
+  # File Manager
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: filebrowser
+    ports:
+      - "8080:80"
+    volumes:
+      - ./media:/srv/media
+      - ./config:/srv/config
+      - filebrowser_db:/database.db
+    environment:
+      - FB_BASEURL=/files
+    networks:
+      - homelab
+    restart: unless-stopped
+
+  # Download Manager
+  qbittorrent:
+    image: linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    ports:
+      - "8081:8080"
+      - "6881:6881"
+      - "6881:6881/udp"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/New_York
+      - WEBUI_PORT=8080
+    volumes:
+      - qbittorrent_config:/config
+      - ./media/downloads:/downloads
+    networks:
+      - homelab
+    restart: unless-stopped
+
+  # System Monitor
+  netdata:
+    image: netdata/netdata:latest
+    container_name: netdata
+    ports:
+      - "19999:19999"
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - homelab
+    restart: unless-stopped
+
+  # Backup Solution
+  duplicati:
+    image: linuxserver/duplicati:latest
+    container_name: duplicati
+    ports:
+      - "8200:8200"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/New_York
+    volumes:
+      - duplicati_config:/config
+      - ./media:/source:ro
+      - duplicati_backups:/backups
+    networks:
+      - homelab
+    restart: unless-stopped
+
+  # Code Server (VS Code in browser)
+  code-server:
+    image: linuxserver/code-server:latest
+    container_name: code-server
+    ports:
+      - "8443:8443"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/New_York
+      - PASSWORD=homelab123
+      - SUDO_PASSWORD=homelab123
+    volumes:
+      - code_config:/config
+      - ./config:/config/workspace
+    networks:
+      - homelab
+    restart: unless-stopped
+
+  # Home Assistant (IoT Hub)
+  homeassistant:
+    image: homeassistant/home-assistant:latest
+    container_name: homeassistant
+    ports:
+      - "8123:8123"
+    environment:
+      - TZ=America/New_York
+    volumes:
+      - homeassistant_config:/config
+    privileged: true
+    networks:
+      - homelab
+    restart: unless-stopped
+
+networks:
+  homelab:
+    driver: bridge
+
+volumes:
+  jellyfin_config:
+  jellyfin_cache:
+  filebrowser_db:
+  qbittorrent_config:
+  duplicati_config:
+  duplicati_backups:
+  code_config:
+  homeassistant_config:

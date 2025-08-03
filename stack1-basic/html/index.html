@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Demo App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .stats {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #45a049; }
+        input {
+            padding: 10px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+        }
+        .users { margin-top: 20px; }
+        .user { 
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐳 Docker Demo Application</h1>
+        <p>This application demonstrates a multi-container setup with Nginx, Node.js API, and PostgreSQL.</p>
+        
+        <div class="stats">
+            <h3>📊 System Stats</h3>
+            <div id="stats">Loading stats...</div>
+            <button onclick="loadStats()">Refresh Stats</button>
+        </div>
+
+        <div>
+            <h3>👥 Users</h3>
+            <div>
+                <input type="text" id="name" placeholder="Name" />
+                <input type="email" id="email" placeholder="Email" />
+                <button onclick="addUser()">Add User</button>
+                <button onclick="loadUsers()">Refresh Users</button>
+            </div>
+            <div id="users" class="users">Loading users...</div>
+        </div>
+    </div>
+
+    <script>
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+                document.getElementById('stats').innerHTML = `
+                    <strong>Users:</strong> ${stats.users}<br>
+                    <strong>Server:</strong> ${stats.server}<br>
+                    <strong>Uptime:</strong> ${Math.round(stats.uptime)}s<br>
+                    <strong>Memory:</strong> ${Math.round(stats.memory.used / 1024 / 1024)}MB
+                `;
+            } catch (error) {
+                document.getElementById('stats').innerHTML = 'Error loading stats';
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                document.getElementById('users').innerHTML = users.map(user => 
+                    `<div class="user"><strong>${user.name}</strong> - ${user.email}</div>`
+                ).join('');
+            } catch (error) {
+                document.getElementById('users').innerHTML = 'Error loading users';
+            }
+        }
+
+        async function addUser() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            
+            if (!name || !email) {
+                alert('Please fill in both fields');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+                
+                if (response.ok) {
+                    document.getElementById('name').value = '';
+                    document.getElementById('email').value = '';
+                    loadUsers();
+                    loadStats();
+                } else {
+                    alert('Error adding user');
+                }
+            } catch (error) {
+                alert('Error adding user');
+            }
+        }
+
+        // Load initial data
+        loadStats();
+        loadUsers();
+        
+        // Auto-refresh stats every 30 seconds
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+</html>

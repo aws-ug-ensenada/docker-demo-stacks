@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  # n8n Workflow Automation
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=n8n-postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=n8n
+      - DB_POSTGRESDB_USER=n8n
+      - DB_POSTGRESDB_PASSWORD=n8n_password
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=admin123
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=America/New_York
+      - N8N_SECURE_COOKIE=false
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/local-files:/files
+    depends_on:
+      - n8n-postgres
+      - redis
+    networks:
+      - n8n-network
+    restart: unless-stopped
+
+  # Database for n8n
+  n8n-postgres:
+    image: postgres:15-alpine
+    container_name: n8n-postgres
+    environment:
+      - POSTGRES_DB=n8n
+      - POSTGRES_USER=n8n
+      - POSTGRES_PASSWORD=n8n_password
+      - POSTGRES_NON_ROOT_USER=n8n
+      - POSTGRES_NON_ROOT_PASSWORD=n8n_password
+    volumes:
+      - n8n_postgres_data:/var/lib/postgresql/data
+    networks:
+      - n8n-network
+    restart: unless-stopped
+
+  # Redis for caching and queues
+  redis:
+    image: redis:7-alpine
+    container_name: n8n-redis
+    volumes:
+      - redis_data:/data
+    networks:
+      - n8n-network
+    restart: unless-stopped
+
+  # File browser for managing uploaded files
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: n8n-filebrowser
+    ports:
+      - "8082:80"
+    volumes:
+      - ./n8n/local-files:/srv
+      - ./filebrowser/filebrowser.db:/database.db
+      - ./filebrowser/settings.json:/config/settings.json
+    networks:
+      - n8n-network
+    restart: unless-stopped
+
+  # Webhook tester for n8n workflows
+  webhook-tester:
+    image: tarampampam/webhook-tester:latest
+    container_name: webhook-tester
+    ports:
+      - "8083:8080"
+    environment:
+      - LISTEN_ADDR=0.0.0.0
+      - LISTEN_PORT=8080
+      - MAX_REQUESTS_PER_SESSION=50
+      - SESSION_TTL=24h
+    networks:
+      - n8n-network
+    restart: unless-stopped
+
+networks:
+  n8n-network:
+    driver: bridge
+
+volumes:
+  n8n_data:
+  n8n_postgres_data:
+  redis_data:

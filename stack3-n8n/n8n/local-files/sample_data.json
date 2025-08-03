@@ -1,0 +1,23 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "email": "john@example.com",
+      "department": "Engineering"
+    },
+    {
+      "id": 2,
+      "name": "Jane Smith", 
+      "email": "jane@example.com",
+      "department": "Marketing"
+    },
+    {
+      "id": 3,
+      "name": "Bob Wilson",
+      "email": "bob@example.com", 
+      "department": "Sales"
+    }
+  ],
+  "timestamp": "2025-07-29T00:00:00Z"
+}
